@@ -1,0 +1,16 @@
+{
+    "name": "Banned Games",
+    "build": {
+        "dockerfile": "../Dockerfile"
+    },
+    "mounts": [
+        "source=${localWorkspaceFolder}/data,target=/data,type=bind"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.black-formatter"
+            ]
+        }
+    }
+}
