@@ -1,6 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opendata-banned-games"
+version = "0.2.0"
+description = "Converts the list of banned internet games to open data CSV."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.black]
 line-length = 120
+
 [tool.pytest.ini_options]
-pythonpath = [
-    "."
-]
+pythonpath = ["src"]

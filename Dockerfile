@@ -6,10 +6,12 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# copy python source code
-COPY src/ .
+# install the converter package
+COPY pyproject.toml .
+COPY src/ src/
+RUN pip install .
 
 ENV DATA_ROOT=/data
 
 # run
-CMD python ./main.py
+CMD python -m opendata_banned_games
