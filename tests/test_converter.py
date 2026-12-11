@@ -40,8 +40,8 @@ def test_convert_csv(paths):
 
     rows = read_output(output_file)
     assert rows[0]["URL"] == "1xbet.com"
-    assert rows[0]["DATUM_ZAPISU"] == "26.07.2017"
-    assert rows[0]["DATUM_VYMAZU"] == "04.01.2023"
+    assert rows[0]["DATUM_ZAPISU"] == "2017-07-26"
+    assert rows[0]["DATUM_VYMAZU"] == "2023-01-04"
     assert rows[0]["OBJEKT"] == "Internetová stránka"
     assert rows[0]["DUVOD"] == "§ 84a odst. 2 písm. a) ZHH"
     assert output_file.read_text(encoding="utf-8").splitlines()[0] == (
@@ -55,6 +55,27 @@ def test_accepts_utf8_input(paths, encoding):
     write_csv(input_file, [HEADER, ROW], encoding=encoding)
     convert(input_file, output_file)
     assert read_output(output_file)[0]["OBJEKT"] == "Internetová stránka"
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [("26.07.2017", "2017-07-26"), ("6.7.2017", "2017-07-06"), ("6. 7. 2017", "2017-07-06"),
+     (" 26.07.2017 ", "2017-07-26"), ("2017-07-26", "2017-07-26"), ("", "")],
+)
+def test_dates_are_iso(paths, value, expected):
+    input_file, output_file = paths
+    write_csv(input_file, [HEADER, ROW[:-1] + [value]])
+    convert(input_file, output_file)
+    assert read_output(output_file)[0]["DATUM_VYMAZU"] == expected
+
+
+@pytest.mark.parametrize("value", ["31.02.2017", "26/07/2017", "zítra", "26.07.17"])
+def test_invalid_date(paths, value):
+    input_file, output_file = paths
+    write_csv(input_file, [HEADER, ROW[:-1] + [value]])
+    with pytest.raises(ConversionError, match="Řádek 2, sloupec „Datum výmazu a zveřejnění na Seznamu“"):
+        convert(input_file, output_file)
+    assert not output_file.exists()
 
 
 def test_skips_blank_lines(paths):
